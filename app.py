@@ -26,6 +26,36 @@ app = Flask(
     static_folder=os.path.join(RESOURCE_DIR, "static"),
 )
 
+
+def _extract_static_archive(archive_name, destination_name):
+    """Expose les ressources archivées aux URLs /static/... utilisées par le jeu."""
+    static_root = os.path.join(RESOURCE_DIR, "static")
+    archive_path = os.path.join(static_root, archive_name)
+    destination = os.path.realpath(os.path.join(static_root, destination_name))
+    if not os.path.isfile(archive_path):
+        return
+    os.makedirs(destination, exist_ok=True)
+    try:
+        with zipfile.ZipFile(archive_path, "r") as archive:
+            root = destination + os.sep
+            for member in archive.infolist():
+                # Refuse les chemins absolus et les tentatives de sortie du dossier cible.
+                if member.is_dir():
+                    continue
+                target = os.path.realpath(os.path.join(destination, member.filename))
+                if not target.startswith(root):
+                    continue
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with archive.open(member, "r") as source, open(target, "wb") as output:
+                    shutil.copyfileobj(source, output)
+    except (OSError, zipfile.BadZipFile) as error:
+        print(f"[Ressources] Impossible de charger {archive_name}: {error}")
+
+# Les URLs historiques /static/assets/... et /static/libs/... restent inchangées.
+# Les ZIP sont la source distribuée ; leur contenu est exposé au démarrage.
+_extract_static_archive("assets.zip", "assets")
+_extract_static_archive("libs.zip", "libs")
+
                                                                               
                                 
                                                                               

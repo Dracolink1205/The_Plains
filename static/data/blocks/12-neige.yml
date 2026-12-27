@@ -1,5 +1,6 @@
 id: 12
 name: Neige
+break-time: 0.30
 textures:
   all: /static/assets/textures/blocks/neige.png
 transparent: false

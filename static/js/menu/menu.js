@@ -563,7 +563,7 @@ const resSelect = document.getElementById('resolution-select');
 const fpsSelect = document.getElementById('fps-limit-select');
 const cloudToggleMenu = document.getElementById('cloud-toggle-menu');
 
-const savedDistance = Math.max(1, Math.min(100, Number(localStorage.getItem('renderDistance')) || 6));
+const savedDistance = Math.max(1, Math.min(12, Number(localStorage.getItem('renderDistance')) || 6));
 renderInput.value = savedDistance;
 renderVal.textContent = savedDistance;
 renderInput.addEventListener('input', e => {

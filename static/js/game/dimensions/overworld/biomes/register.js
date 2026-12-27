@@ -34,12 +34,12 @@ class OverworldBiomeRegistry {
     getAll() { return [...this.biomes.values()]; }
 
     getClimateAt(x, z, perlin) {
-        const temperature = perlin.noise(x * 0.00038 + 1000, z * 0.00038 + 1000);
-        const humidity = perlin.noise(x * 0.00038 - 1000, z * 0.00038 - 1000);
-        const vegetation = perlin.noise(x * 0.0011 + 350, z * 0.0011 - 350);
-        const continental = perlin.noise(x * 0.00026 + 2500, z * 0.00026 - 2500);
-        const altitude = 18 + perlin.noise(x * 0.012 + 120, z * 0.012 - 120) * 24
-            + perlin.noise(x * 0.03, z * 0.03) * 8;
+        const temperature = perlin.noise(x * 0.00016 + 1000, z * 0.00016 + 1000);
+        const humidity = perlin.noise(x * 0.00016 - 1000, z * 0.00016 - 1000);
+        const vegetation = perlin.noise(x * 0.00032 + 350, z * 0.00032 - 350);
+        const continental = perlin.noise(x * 0.00012 + 2500, z * 0.00012 - 2500);
+        // L'altitude climatique doit rester large, pas changer tous les quelques blocs.
+        const altitude = 24 + continental * 16;
         return { altitude, vegetation, temperature, humidity, continental };
     }
 
@@ -69,9 +69,11 @@ class OverworldBiomeRegistry {
 
         const best = candidates[0];
         const second = candidates[1];
-        // Smooth continuous terrain parameters across nearby climate regions.
-        if (second && second.score - best.score < 0.42) {
-            const blend = Math.max(0, Math.min(0.42, (0.42 - (second.score - best.score)) / 0.42)) * 0.32;
+        // Les critères climatiques définissent de grandes régions. On élargit
+        // la zone de transition pour éviter un changement brutal de relief à leur bord.
+        if (second && second.score - best.score < 0.78) {
+            const blend = Math.max(0, Math.min(0.78,
+                (0.78 - (second.score - best.score)) / 0.78)) * 0.46;
             return {
                 ...best.biome,
                 baseHeight:best.biome.baseHeight * (1-blend) + second.biome.baseHeight * blend,

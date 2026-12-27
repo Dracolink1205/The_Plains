@@ -415,6 +415,23 @@
 
         if (savedPlayer) {
             player.restoreState(savedPlayer);
+            const sx = Math.floor(player.position.x), sz = Math.floor(player.position.z);
+            const groundY = world.getTerrainHeight(sx, sz);
+            const feetBlocked = world.solidT[world.getBlockI(sx, Math.floor(player.position.y), sz)];
+            const headBlocked = world.solidT[world.getBlockI(sx, Math.floor(player.position.y + 1.5), sz)];
+            const invalidSavedPosition = !Number.isFinite(player.position.x + player.position.y + player.position.z)
+                || player.position.y < groundY + 0.85
+                || player.position.y > world.maxHeight - 3
+                || feetBlocked || headBlocked;
+            if (invalidSavedPosition) {
+                const safeSpawn = world.findSpawn(preRadius * 16 - 4, preloadX, preloadZ);
+                player.position.set(safeSpawn.x, safeSpawn.y + 0.18, safeSpawn.z);
+                player.velocity.set(0, 0, 0);
+                player.fallPeakY = player.position.y;
+            }
+            const yawObject = player.controls?.getObject?.();
+            if (yawObject) yawObject.position.set(player.position.x, player.position.y + player.eyeHeight, player.position.z);
+            player.camera.position.set(0, 0, 0);
         } else {
             const spawn = world.findSpawn(preRadius * 16 - 4, preloadX, preloadZ);
             player.position.set(spawn.x, spawn.y + 0.18, spawn.z);
@@ -564,14 +581,25 @@
         const crackContext = crackCanvas.getContext('2d');
         const crackTexture = new THREE.CanvasTexture(crackCanvas);
         crackTexture.magFilter = THREE.NearestFilter; crackTexture.minFilter = THREE.NearestFilter; crackTexture.generateMipmaps = false;
-        const crackSheet = new Image();
+        const miningFrames = Array.from({ length: 9 }, (_, index) => {
+            const image = new Image();
+            image.onload = () => {
+                if (activeMiningFrame === index) drawMiningFrame(index);
+            };
+            image.src = `/static/assets/textures/player/animations/mining/${index + 1}.png`;
+            return image;
+        });
         let lastCrackFrame = -1;
-        crackSheet.onload = () => {
+        let activeMiningFrame = -1;
+        function drawMiningFrame(frame) {
+            activeMiningFrame = frame;
             crackContext.clearRect(0, 0, 16, 16);
-            crackContext.drawImage(crackSheet, 0, 0, 16, 16, 0, 0, 16, 16);
+            const image = miningFrames[frame];
+            if (image && image.complete && image.naturalWidth > 0) {
+                crackContext.drawImage(image, 0, 0, 16, 16);
+            }
             crackTexture.needsUpdate = true;
-        };
-        // Aucun atlas de fissures n'existe dans les assets de la 0.1 : l'overlay reste neutre sans requête 404.
+        }
         const crackMaterial = new THREE.MeshBasicMaterial({ map: crackTexture, transparent: true, alphaTest: 0.015, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 });
         const crackOverlay = new THREE.Mesh(new THREE.BoxGeometry(1.004,1.004,1.004), crackMaterial);
         crackOverlay.visible = false; crackOverlay.renderOrder = 3; scene.add(crackOverlay);
@@ -833,15 +861,10 @@
                     const duration = Math.max(0, Number(block?.breakTime) || 0);
                     const speed = tool?.tool && (!block?.type || tool.type === block.type) ? (tool.level >= 3 ? 2.4 : tool.level >= 2 ? 1.7 : 1.25) : 1;
                     const progress = duration > 0 ? Math.max(0,Math.min(0.999,((now-miningStarted)/1000)/(duration/speed))) : 0;
-                    if (crackSheet.complete && crackSheet.naturalWidth) {
-                        const frameCount = Math.max(1, Math.floor(crackSheet.naturalWidth / 16));
-                        const frame = Math.min(frameCount - 1, Math.floor(progress * frameCount));
-                        if (frame !== lastCrackFrame) {
-                            lastCrackFrame = frame;
-                            crackContext.clearRect(0, 0, 16, 16);
-                            crackContext.drawImage(crackSheet, frame * 16, 0, 16, 16, 0, 0, 16, 16);
-                            crackTexture.needsUpdate = true;
-                        }
+                    const frame = Math.min(8, Math.floor(progress * 9));
+                    if (frame !== lastCrackFrame) {
+                        lastCrackFrame = frame;
+                        drawMiningFrame(frame);
                     }
                     crackOverlay.position.set(hit.x+.5,hit.y+.5,hit.z+.5); crackOverlay.visible = duration > 0;
                     if ((now - miningStarted) / 1000 >= duration / speed) { breakBlock(); miningStarted = now; miningKey = null; mouseHeld = -1; crackOverlay.visible = false; }

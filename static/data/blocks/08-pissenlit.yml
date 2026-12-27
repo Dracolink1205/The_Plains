@@ -1,5 +1,6 @@
 id: 8
 name: Pissenlit
+break-time: 0.12
 textures:
   all: /static/assets/textures/blocks/naturals/flowers/dandelion.png
 transparent: true

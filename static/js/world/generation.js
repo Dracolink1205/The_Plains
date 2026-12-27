@@ -89,7 +89,7 @@ class PerlinNoise {
 const warnedGenerationVersions = new Set();
 const Generation = {
     
-    GENERATION_VERSION: 9,
+    GENERATION_VERSION: 11,
 
     trySpawnStructure(world, structure, x, surfaceY, z, options = {}) {
         if (!world || !structure || typeof structure.place !== 'function') return false;
@@ -181,9 +181,42 @@ const Generation = {
     },
     computeHeight(world, biome, x, z) {
         if (!CORE_BIOME_IDS.has(biome?.id)) {
-            const elevation = world.perlin.noise(x * 0.012, z * 0.012) * biome.elevationScale;
-            const detail = world.perlin.noise(x * 0.045, z * 0.045) * biome.detailScale * 0.45;
-            return Math.max(2, Math.min(world.maxHeight - 12, Math.floor(biome.baseHeight + elevation + detail)));
+            // Les formes du relief sont calculées à grande échelle : les plaines
+            // restent réellement plates et les variations ne créent pas de pics isolés.
+            const id = biome?.id || 'plaine';
+            // Déformation très légère des coordonnées : évite les motifs trop réguliers
+            // sans créer de cassures aux frontières des chunks.
+            const warpX = world.perlin.noise(x * 0.00075 + 91, z * 0.00075 - 37) * 22;
+            const warpZ = world.perlin.noise(x * 0.00075 - 53, z * 0.00075 + 119) * 22;
+            const sx = x + warpX;
+            const sz = z + warpZ;
+            const broad = world.perlin.noise(sx * 0.00165, sz * 0.00165);
+            const hills = world.perlin.noise(sx * 0.0042 + 170, sz * 0.0042 - 170);
+            const detail = world.perlin.noise(sx * 0.010, sz * 0.010);
+
+            const profileFor = biomeId => biomeId === 'montagne' ? 1.0
+                : biomeId === 'foret' ? 0.34
+                : biomeId === 'desert' ? 0.19
+                : biomeId === 'ocean' ? 0.07 : 0.075;
+            const ownProfile = profileFor(id);
+            const nextId = biome?.transitionBiome;
+            const blend = Number.isFinite(biome?.transitionWeight)
+                ? Math.max(0, Math.min(0.55, biome.transitionWeight)) : 0;
+            const profile = nextId
+                ? ownProfile * (1 - blend) + profileFor(nextId) * blend
+                : ownProfile;
+
+            // Trois échelles de relief : macro-formes, collines, puis micro-variation.
+            // Les plaines restent calmes ; les montagnes gardent une amplitude élevée.
+            const elevation = broad * Number(biome.elevationScale || 0) * profile;
+            const rolling = hills * Number(biome.elevationScale || 0) * profile * 0.20;
+            const fine = detail * Number(biome.detailScale || 0) * profile * 0.12;
+            const base = id === 'montagne' ? Math.max(28, biome.baseHeight) : biome.baseHeight;
+            const blendedBase = nextId && Number.isFinite(biome.transitionWeight)
+                ? base * (1 - blend) + Number(biome.baseHeight) * blend
+                : base;
+            return Math.max(2, Math.min(world.maxHeight - 12,
+                Math.floor(blendedBase + elevation + rolling + fine)));
         }
         const noise = world.perlin.noise;
         const continental = noise.call(world.perlin, x * 0.00026 + 2500, z * 0.00026 - 2500);
@@ -258,17 +291,7 @@ const Generation = {
                 const h = this.computeHeight(world, biome, x, z);
                 heights[(lz << 4) | lx] = h;
 
-                const col = (lz << 4) | lx;
-                const stoneH = Math.max(0, h - 3);
-                for (let y = 0; y < stoneH; y++) B[(y << 8) | col] = biome.stoneBlock;
-                for (let y = stoneH; y < h; y++) B[(y << 8) | col] = biome.subSurfaceBlock;
-                B[(h << 8) | col] = h <= sea + 1 ? 9 : biome.surfaceBlock;
-
                 if (h > maxY) maxY = h;
-                if (h < sea) {
-                    for (let y = h + 1; y <= sea; y++) B[(y << 8) | col] = 11;
-                    if (sea > maxY) maxY = sea;
-                }
             }
         }
         // Filtre spatial 3x3 pondéré, échantillonné dans les chunks voisins aussi :
@@ -287,12 +310,29 @@ const Generation = {
                 heights[(lz << 4) | lx] = Math.max(2, Math.min(world.maxHeight - 12, Math.round(weighted / total)));
             }
         }
+        // Reconstruire les blocs à partir des hauteurs lissées. Avant ce correctif,
+        // seules les valeurs de heights étaient lissées : les blocs gardaient leur
+        // ancienne hauteur, ce qui produisait des colonnes flottantes et des trous.
+        B.fill(0);
         maxY = 0;
-        for (const value of heights) if (value > maxY) maxY = value;
+        for (let lz = 0; lz < 16; lz++) for (let lx = 0; lx < 16; lx++) {
+            const x = startX + lx, z = startZ + lz, col = (lz << 4) | lx;
+            const surface = heights[col];
+            const biome = world.biomeRegistry.getBiomeAt(x, z, world.perlin);
+            const stoneH = Math.max(0, surface - 3);
+            for (let y = 0; y < stoneH; y++) B[(y << 8) | col] = biome.stoneBlock;
+            for (let y = stoneH; y < surface; y++) B[(y << 8) | col] = biome.subSurfaceBlock;
+            B[(surface << 8) | col] = surface <= sea + 1 ? 9 : biome.surfaceBlock;
+            if (surface < sea) {
+                for (let y = surface + 1; y <= sea; y++) B[(y << 8) | col] = 11;
+                maxY = Math.max(maxY, sea);
+            } else {
+                maxY = Math.max(maxY, surface);
+            }
+        }
         chunk.maxY = maxY;
 
-        // Terrain lissé : calcul de hauteur cohérent à travers les frontières de chunks.
-
+        // Cavernes et ouvertures sont creusées après la reconstruction du terrain.
         for (let lz = 0; lz < 16; lz++) for (let lx = 0; lx < 16; lx++) {
             const x = startX + lx, z = startZ + lz, col = (lz << 4) | lx;
             const surface = heights[col];

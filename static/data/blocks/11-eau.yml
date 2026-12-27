@@ -1,5 +1,6 @@
 id: 11
 name: Eau
+break-time: 0.20
 textures:
   all: /static/assets/textures/liquids/water.png
 transparent: true

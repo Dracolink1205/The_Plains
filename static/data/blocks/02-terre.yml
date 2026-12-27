@@ -1,5 +1,6 @@
 id: 2
 name: Terre
+break-time: 0.45
 textures:
   all: /static/assets/textures/blocks/dirt.png
 transparent: false

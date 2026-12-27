@@ -72,7 +72,8 @@ class World {
         this.seaLevel = 12;
 
         const rd = parseInt(localStorage.getItem('renderDistance'), 10);
-        this.renderDistance = Math.max(1, Math.min(100, isFinite(rd) ? rd : 6));
+        this.renderDistance = Math.max(1, Math.min(12, isFinite(rd) ? rd : 6));
+        this.maxRenderedChunks = 100;
 
         this.dataChunks = new Map();   
         this.chunks = new Map();       
@@ -1197,22 +1198,21 @@ class World {
 
         const rd = this.renderDistance;
         const maxD2 = (rd + 0.9) * (rd + 0.9);
-        const needed = new Set();
-        const queue = [];
+        const candidates = [];
 
         for (let dx = -rd; dx <= rd; dx++) {
             for (let dz = -rd; dz <= rd; dz++) {
                 const d2 = dx * dx + dz * dz;
-                if (d2 > maxD2) continue; 
+                if (d2 > maxD2) continue;
                 const cx = pcx + dx, cz = pcz + dz;
-                const key = this.getChunkKey(cx, cz);
-                needed.add(key);
-                if (!this.chunks.has(key)) queue.push({ cx, cz, key, dist: Math.sqrt(d2) });
+                candidates.push({ cx, cz, key: this.getChunkKey(cx, cz), dist: Math.sqrt(d2), d2 });
             }
         }
-        queue.sort((a, b) => ((a.cx - pcx) ** 2 + (a.cz - pcz) ** 2) - ((b.cx - pcx) ** 2 + (b.cz - pcz) ** 2));
-        this.chunkQueue = queue;
-
+        candidates.sort((a, b) => a.d2 - b.d2);
+        // Limite stricte : au maximum 100 chunks visibles, les plus proches d'abord.
+        const selected = candidates.slice(0, this.maxRenderedChunks);
+        const needed = new Set(selected.map(item => item.key));
+        this.chunkQueue = selected.filter(item => !this.chunks.has(item.key));
         for (const [key, c] of this.chunks) {
             if (!needed.has(key)) this.removeChunk(c.cx, c.cz);
         }
@@ -1310,12 +1310,18 @@ class World {
                     if (!this._isChunkGenerated(x, z)) continue;
                     const h = this.getTerrainHeight(x, z);
                     if (h <= sea + 1) continue;
-                    if (this.solidT[this.getBlockI(x, h + 1, z)] || this.solidT[this.getBlockI(x, h + 2, z)]) continue;
-                    return { x: x + 0.5, y: h + 1, z: z + 0.5 };
+                    if (h + 3 >= this.maxHeight) continue;
+                    if (this.solidT[this.getBlockI(x, h + 1, z)] || this.solidT[this.getBlockI(x, h + 2, z)] || this.solidT[this.getBlockI(x, h + 3, z)]) continue;
+                    if (!this.solidT[this.getBlockI(x, h, z)]) continue;
+                    return { x: x + 0.5, y: h + 1.05, z: z + 0.5 };
                 }
             }
         }
-        return { x: originX + 0.5, y: this.getTerrainHeight(originX, originZ) + 3, z: originZ + 0.5 };
+        // Repli sûr : chercher une colonne générée et dégagée plutôt que placer
+        // la caméra dans un relief ou dans l'eau si aucun point n'a été trouvé.
+        const fallbackX = Math.floor(originX), fallbackZ = Math.floor(originZ);
+        const fallbackY = Math.max(sea + 2, this.getTerrainHeight(fallbackX, fallbackZ) + 1);
+        return { x: fallbackX + 0.5, y: Math.min(this.maxHeight - 3, fallbackY + 1), z: fallbackZ + 0.5 };
     }
 
     

@@ -1,5 +1,6 @@
 id: 9
 name: Sable
+break-time: 0.40
 textures:
   all: /static/assets/textures/blocks/sands/sand.png
 transparent: false

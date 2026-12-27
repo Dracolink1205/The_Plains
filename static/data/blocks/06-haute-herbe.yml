@@ -1,5 +1,6 @@
 id: 6
 name: "Haute Herbe"
+break-time: 0.12
 textures:
   all: /static/assets/textures/blocks/naturals/grass/tall_grass.png
 transparent: true

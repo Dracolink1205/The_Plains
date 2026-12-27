@@ -1,5 +1,6 @@
 id: 1
 name: Pierre
+break-time: 1.50
 textures:
   all: /static/assets/textures/blocks/stone.png
 transparent: false

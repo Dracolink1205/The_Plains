@@ -1,5 +1,6 @@
 id: 7
 name: Rose
+break-time: 0.12
 textures:
   all: /static/assets/textures/blocks/naturals/flowers/rose.png
 transparent: true
