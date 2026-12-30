@@ -17,11 +17,28 @@
             const output = ['[La Plaine Diagnostics] — V0.1.1.0', ...rows.map(([name, count]) => `${name.padEnd(25)} ${count}`), `Mods chargés              ${global.LaPlaineModLoader?.getLoaded?.().length || 0}`, `Avertissements            ${(global.LaPlaineWarnings || []).length}`].join('\n');
             console.info(output); return output;
         },
+        content() {
+            const stats = global.ThePlainsContent?.getStats?.() || {};
+            const lines = [
+                '[The Plains Diagnostics] — Contenu YAML',
+                `Catégories chargées       ${(stats.loadedCategories || []).join(', ') || 'aucune'}`,
+                `Blocs enregistrés         ${stats.blocks || 0}`,
+                `Items enregistrés         ${stats.items || 0}`,
+                `Biomes enregistrés        ${stats.biomes || 0}`,
+                `Dimensions enregistrées  ${stats.dimensions || 0}`,
+                `Recettes lues             ${stats.recipes || 0}`,
+                `Erreurs YAML              ${stats.errors || 0}`
+            ];
+            const output = lines.join('\\n');
+            console.info(output);
+            return output;
+        },
         execute(command) {
             const normalized = String(command || '').trim().toLowerCase();
             if (normalized === '/registry') return this.registry();
             if (normalized === '/diagnostics') { const result = this.snapshot(); console.table(result); return result; }
-            return 'Commande inconnue. Commandes : /registry, /diagnostics';
+            if (normalized === '/content') return this.content();
+            return 'Commande inconnue. Commandes : /registry, /diagnostics, /content';
         },
         display() {
             const panel = document.getElementById('lp-diagnostics');

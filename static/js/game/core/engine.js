@@ -16,7 +16,8 @@
                 mobs: global.mobRegistry?.getAll?.().length || 0,
                 structures: global.structureRegistry?.getAll?.().length || 0,
                 mods: global.LaPlaineModLoader?.getLoaded?.().length || 0,
-                warnings: (global.LaPlaineWarnings || []).length
+                warnings: (global.LaPlaineWarnings || []).length,
+                content: global.ThePlainsContent?.getStats?.() || {}
             };
         }
     };

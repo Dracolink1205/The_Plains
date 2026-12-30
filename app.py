@@ -1312,16 +1312,23 @@ def world_block_data(world_id):
 
 
 CONTENT_ROOT = os.path.join(app.static_folder, 'data')
-CONTENT_CATEGORIES = {'blocks', 'biomes', 'dimensions', 'recipes'}
+CONTENT_CATEGORIES = {'blocks', 'items', 'biomes', 'dimensions', 'recipes'}
 
 @app.route('/api/content/<category>')
 def get_yaml_content(category):
+    """Return valid YAML definitions and per-file errors for one content category.
+
+    A malformed optional definition must not make every other definition in the
+    category unavailable. Paths are kept inside the requested data directory.
+    """
     if category not in CONTENT_CATEGORIES:
         abort(404)
     folder = os.path.realpath(os.path.join(CONTENT_ROOT, category))
     if not os.path.isdir(folder):
-        return jsonify({'files': []})
+        return jsonify({'files': [], 'errors': []})
+
     result = []
+    errors = []
     for name in sorted(os.listdir(folder)):
         if not name.lower().endswith(('.yml', '.yaml')):
             continue
@@ -1331,12 +1338,17 @@ def get_yaml_content(category):
         try:
             with open(path, 'r', encoding='utf-8') as stream:
                 data = yaml.safe_load(stream)
-            if data is not None:
-                result.append({'file': name, 'data': data})
-        except yaml.YAMLError as error:
-            app.logger.exception('YAML invalide : %s', name)
-            return jsonify({'error': f'YAML invalide dans {name}', 'detail': str(error)}), 500
-    return jsonify({'files': result})
+            if data is None:
+                errors.append({'file': name, 'error': 'Le fichier est vide.'})
+                continue
+            if not isinstance(data, dict):
+                errors.append({'file': name, 'error': 'La définition YAML doit être un objet (clé/valeur).'})
+                continue
+            result.append({'file': name, 'data': data})
+        except (yaml.YAMLError, UnicodeDecodeError) as error:
+            app.logger.warning('YAML invalide dans %s/%s : %s', category, name, error)
+            errors.append({'file': name, 'error': str(error)})
+    return jsonify({'files': result, 'errors': errors})
 
 @app.route('/api/modules')
 def get_modules():
