@@ -1,9 +1,9 @@
-/* La Plaine 0.1.1.0 — block registry and extension API. */
 (function () {
     'use strict';
     const warnings = window.LaPlaineWarnings = window.LaPlaineWarnings || [];
     const warn = (message, detail) => { warnings.push({scope:'blocks', message, detail:detail || null}); console.warn('[La Plaine][Bloc]', message, detail || ''); };
     const pick = (data, camel, kebab, fallback) => data[camel] !== undefined ? data[camel] : (data[kebab] !== undefined ? data[kebab] : fallback);
+    const numberOr = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 
     class BlockBehaviorRegistry {
         constructor() { this.behaviors = new Map(); this.customFiles = new Set(); }
@@ -72,7 +72,30 @@
                 dropRate:Number(dropRate), dropNumber:Math.max(0,Number(pick(data,'dropNumber','drop-number',1))||0),
                 dropRates, xpDrop:Number(pick(data,'xpDrop','XP-drop',0))||0,
                 ui:pick(data,'UI','ui',null), customFile:pick(data,'customFile','custom-file',null),
-                behaviors:behaviorList.map(String), itemTexture:data.itemTexture||data.item_texture||null
+                behaviors:behaviorList.map(String), itemTexture:data.itemTexture||data.item_texture||null,
+                friction:Math.max(0, Math.min(2, numberOr(data.friction, 0.8))),
+                slipperiness:Math.max(0, Math.min(2, numberOr(data.slipperiness ?? data.friction, 0.8))),
+                collision: data.collision !== false,
+                occludes: data.occludes !== false && !Boolean(data.transparent),
+                hardnessTier:Math.max(0, Math.floor(numberOr(data.hardnessTier ?? data.level, 1))),
+                pistonBehavior:data.pistonBehavior || data['piston-behavior'] || 'normal',
+                fireSpread:Math.max(0, numberOr(data.fireSpread ?? data['fire-spread'], 0)),
+                flammability:Math.max(0, numberOr(data.flammability, 0)),
+                randomTick:Boolean(data.randomTick ?? data['random-tick']),
+                tickInterval:Math.max(1, Math.floor(Number(data.tickInterval ?? data['tick-interval'] ?? 20))),
+                waterloggable:Boolean(data.waterloggable),
+                gravity:Boolean(data.gravity),
+                replaceableBy:Array.isArray(data.replaceableBy)?[...data.replaceableBy]:[],
+                mapColor:data.mapColor ?? data['map-color'] ?? null,
+                renderLayer:data.renderLayer || data['render-layer'] || (data.transparent ? 'cutout' : 'opaque'),
+                rotation:Boolean(data.rotation),
+                states:data.states && typeof data.states === 'object' ? {...data.states} : {},
+                tags:Array.isArray(data.tags)?[...data.tags]:[],
+                lootTable:data.lootTable || data['loot-table'] || null,
+                requiredTool:data.requiredTool || data['required-tool'] || null,
+                requiredToolLevel:Math.max(0, Number(data.requiredToolLevel ?? data['required-tool-level'] ?? 0)),
+                placedSound:data.placedSound || data['placed-sound'] || data.sound || null,
+                brokenSound:data.brokenSound || data['broken-sound'] || data.sound || null
             };
             if (!Number.isFinite(formatted.dropRate) || formatted.dropRate < 0 || formatted.dropRate > 100) warn(`drop-rate invalide sur le bloc ${id}; 100 % sera utilisé.`);
             if (formatted.dropRate < 0 || formatted.dropRate > 100 || !Number.isFinite(formatted.dropRate)) formatted.dropRate = 100;

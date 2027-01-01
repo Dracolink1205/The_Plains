@@ -54,7 +54,7 @@
         const enabled = enabledIds(allMods);
         const available = new Map(allMods.map(mod => [mod.id, mod]));
         const ordered = [];
-        const state = new Map(); // 1 = visite en cours, 2 = terminé
+        const state = new Map();
         const failed = new Set();
         const reported = new Set();
 
@@ -101,8 +101,8 @@
         for (const mod of ordered) {
             if (loaded.has(mod.id)) continue;
             const compatibility = String(mod.compatibility || '*').trim();
-            if (compatibility !== '*' && compatibility !== '0.1.1.0') {
-                report(mod.id, `Version du jeu incompatible : ${compatibility} (jeu 0.1.1.0).`);
+            if (compatibility !== '*' && compatibility !== '0.1.0.0') {
+                report(mod.id, `Version du jeu incompatible : ${compatibility} (jeu 0.1.0.0).`);
                 continue;
             }
             const entry = typeof mod.entry === 'string' ? mod.entry : 'main.js';

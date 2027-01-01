@@ -1,4 +1,3 @@
-/* Ordered, failure-tolerant lifecycle for engine subsystems. */
 (function (global) {
     'use strict';
     const modules = new Map();

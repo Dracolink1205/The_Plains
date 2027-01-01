@@ -102,7 +102,7 @@ class World {
         this.lastPlayerChunkX = null;
         this.lastPlayerChunkZ = null;
 
-        this.dayDuration = 1200; // 10 minutes de jour + 10 minutes de nuit (cycle complet).
+        this.dayDuration = 1200;
         this.dayTime = this.dayDuration * 0.2; 
         this.generationVersion = Number(window.GENERATION_VERSION || 1);
         this.clock = { elapsed: 0 };
@@ -468,7 +468,7 @@ class World {
         } else {
             sky.copy(this._cNight); light = 0;
         }
-        const f = 0.48 + 0.52 * light; // nuits lisibles, sans écraser les couleurs.
+        const f = 0.48 + 0.52 * light;
 
         
         if (this.shadersEnabled && center) {
@@ -641,7 +641,6 @@ class World {
             if (this.torchT[torchAbove]) this.setBlock(x, y + 1, z, 0);
         }
 
-        // Tall grass (ID 6) occupies two blocks in height.
         if (id === 6 && y + 1 < WORLD_HEIGHT && this.getBlockI(x, y + 1, z) === 0) {
             this.setBlock(x, y + 1, z, 63);
         }
@@ -1209,7 +1208,6 @@ class World {
             }
         }
         candidates.sort((a, b) => a.d2 - b.d2);
-        // Limite stricte : au maximum 100 chunks visibles, les plus proches d'abord.
         const selected = candidates.slice(0, this.maxRenderedChunks);
         const needed = new Set(selected.map(item => item.key));
         this.chunkQueue = selected.filter(item => !this.chunks.has(item.key));
@@ -1317,8 +1315,6 @@ class World {
                 }
             }
         }
-        // Repli sûr : chercher une colonne générée et dégagée plutôt que placer
-        // la caméra dans un relief ou dans l'eau si aucun point n'a été trouvé.
         const fallbackX = Math.floor(originX), fallbackZ = Math.floor(originZ);
         const fallbackY = Math.max(sea + 2, this.getTerrainHeight(fallbackX, fallbackZ) + 1);
         return { x: fallbackX + 0.5, y: Math.min(this.maxHeight - 3, fallbackY + 1), z: fallbackZ + 0.5 };

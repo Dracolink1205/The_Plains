@@ -1,4 +1,3 @@
-/* Catalogue commun des skins natifs et des skins fournis par les Asset Packs. */
 (function () {
   'use strict';
   let catalogPromise;

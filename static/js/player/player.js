@@ -328,8 +328,6 @@ class Player {
             yaw.rotation.set(0, 0, 0);
             yaw.position.set(spawn.x, spawn.y + this.eyeHeight + 0.18, spawn.z);
         }
-        // PointerLockControls parents the camera under its yaw object. Keep its
-        // local position fixed at the origin and reset its YXZ pitch on respawn.
         this.camera.rotation.order = 'YXZ';
         this.camera.rotation.set(0, 0, 0);
         this.camera.position.set(0, 0, 0);

@@ -1,8 +1,3 @@
-/**
- * Living entity systems and their definition registry. Keep population limits
- * and terrain queries measured: these are called during gameplay
- * and can become expensive if they scan too many blocks.
- */
 
 const mobTextureCache = new Map();
 const mobMaterialCache = new Map();
@@ -92,9 +87,6 @@ function createMobBox(texture, textureSize, part) {
     geometry.setIndex(indices);
     geometry.computeVertexNormals();
 
-    // Mobs must receive scene lighting: MeshBasicMaterial
-    // ignored lights and made creatures look permanently illuminated.
-    // Lambert keeps rendering simple and suitable for pixel-art textures.
     const mesh = new THREE.Mesh(geometry, materials);
     mesh.position.set(...(part.position || [0, 0, 0]));
     mesh.rotation.set(...(part.rotation || [0, 0, 0]));
@@ -148,7 +140,6 @@ class MobEntity {
         this.texture = null;
         this.group = new THREE.Group();
         this.group.position.copy(this.position);
-        // Lightweight circular shadow, without lights or expensive shadow maps.
         this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.38, 12), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.20, depthWrite: false, side: THREE.DoubleSide }));
         this.shadow.rotation.x = -Math.PI / 2;
         this.shadow.position.set(x, y + 0.015, z);
@@ -254,8 +245,6 @@ class MobEntity {
         for (let i = 0; i < this.legs.length; i++) {
             this.legs[i].rotation.x = (i % 2 === 0 ? swing : -swing) * (moving ? 1 : 0.12);
         }
-        // Organic animations inspired by ambience mods: breathing,
-        // head movement and wing flaps, without shaders or external mods.
         const body = this.namedParts.body?.mesh;
         const head = this.namedParts.head?.mesh;
         if (body) {
@@ -279,7 +268,6 @@ class MobEntity {
                 wing.rotation.z = this.namedParts[wingName].baseRotation.z + Math.sin(this.animationTime * (moving ? 10 : 2.8)) * (moving ? 0.48 : 0.10) * sign;
             }
         }
-        // Brief hit flash while preserving the original materials.
         if (this.hurtTimer > 0) {
             const flash = this.hurtTimer > 0.12;
             for (const part of this.parts) {

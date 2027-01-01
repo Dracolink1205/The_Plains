@@ -1,4 +1,3 @@
-/* La Plaine 0.1.1.0 — item registry and extension API. */
 (function () {
     'use strict';
     const warnings = window.LaPlaineWarnings = window.LaPlaineWarnings || [];
@@ -25,7 +24,28 @@
             if(['armure','armor'].includes(String(data.type||'').toLowerCase())&&!behaviors.includes('armor'))behaviors.push('armor');
             const maxDurability=Math.max(0,Math.floor(Number(data.maxDurability)||0));
             if(maxDurability>0&&!behaviors.includes('durability'))behaviors.push('durability');
-            const item={...data,id,name:data.name.trim(),texture,textures,place:data.place==null?null:Number(data.place),tool:Boolean(data.tool||['pickaxe','axe','shovel','sword'].includes(data.type)),type:data.type||null,level:Math.max(1,Number(data.level)||1),stack:Math.max(1,Math.floor(Number(stack)||100)),stackNumber:Math.max(1,Math.floor(Number(stack)||100)),maxDurability,customFile:pick(data,'customFile','custom-file',null),dynamicLight,atlas:Boolean(data.atlas),behaviors};
+            const item={...data,id,name:data.name.trim(),texture,textures,place:data.place==null?null:Number(data.place),tool:Boolean(data.tool||['pickaxe','axe','shovel','sword'].includes(data.type)),type:data.type||null,level:Math.max(1,Number(data.level)||1),stack:Math.max(1,Math.floor(Number(stack)||100)),stackNumber:Math.max(1,Math.floor(Number(stack)||100)),maxDurability,customFile:pick(data,'customFile','custom-file',null),dynamicLight,atlas:Boolean(data.atlas),behaviors,
+                description:data.description||'',
+                rarity:data.rarity||'common',
+                category:data.category||data.type||'misc',
+                maxStackSize:Math.max(1,Math.floor(Number(data.maxStackSize??data['max-stack-size']??stack)||100)),
+                durability:Math.max(0,Math.floor(Number(data.durability)||maxDurability)),
+                attackDamage:Number(data.attackDamage??data['attack-damage']??0)||0,
+                attackSpeed:Number(data.attackSpeed??data['attack-speed']??1)||1,
+                miningSpeed:Number(data.miningSpeed??data['mining-speed']??1)||1,
+                fuelTicks:Math.max(0,Math.floor(Number(data.fuelTicks??data['fuel-ticks']??0)||0)),
+                food:data.food&&typeof data.food==='object'?{...data.food}:null,
+                armor:data.armor&&typeof data.armor==='object'?{...data.armor}:null,
+                enchantments:Array.isArray(data.enchantments)?[...data.enchantments]:[],
+                tags:Array.isArray(data.tags)?[...data.tags]:[],
+                useDuration:Math.max(0,Number(data.useDuration??data['use-duration']??0)||0),
+                cooldown:Math.max(0,Number(data.cooldown)||0),
+                animation:data.animation||null,
+                equipSlot:data.equipSlot||data['equip-slot']||null,
+                useOn:Array.isArray(data.useOn)?[...data.useOn]:[],
+                consumable:Boolean(data.consumable),
+                fireResistant:Boolean(data.fireResistant??data['fire-resistant'])
+            };
             this.items.set(id,item);return true;
         }
         get(id){return this.items.get(Number(id))||null;}

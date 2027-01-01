@@ -1,0 +1,7 @@
+id: 15
+name: Nyamee Leaves
+break-time: 0.25
+textures:
+  all: /static/assets/textures/blocks/nyamee/nyamee-leaves.png
+transparent: true
+alphaTest: 0.5

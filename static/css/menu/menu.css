@@ -352,7 +352,6 @@ hr.divider {
     }
 }
 
-/* Cartes des ressources : packs de textures et extensions activables. */
 .resource-modal { width: min(560px, 92vw); max-height: 72vh; }
 .resource-help { margin: 8px 0 12px; color: #292929; font-size: 12px; line-height: 1.45; }
 .resource-list { display: flex; flex-direction: column; gap: 6px; max-height: 44vh; overflow-y: auto; padding: 2px; }
@@ -366,7 +365,6 @@ hr.divider {
 .resource-card.selected .resource-card-text small { color: #24351d; }
 
 
-/* Controls added by mods in the SETTINGS window. */
 .mod-settings-container { margin: 8px 0 14px; padding: 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; background: rgba(0,0,0,.12); }
 .mod-settings-container > div { padding: 9px 4px; border-bottom: 1px solid rgba(255,255,255,.12); }
 .mod-settings-container > div:last-child { border-bottom: 0; }
@@ -375,7 +373,6 @@ hr.divider {
 .mod-settings-container select { max-width: 55%; padding: 5px; border-radius: 5px; }
 
 
-/* Category navigation for the Settings menu. */
 #btn-texture-packs, #btn-mods { display: none; }
 #settings-modal { width: min(500px, 92vw); max-height: 76vh; }
 #settings-home > h3 { margin: 0 0 6px; }
@@ -393,17 +390,14 @@ hr.divider {
 .settings-pane > #btn-refresh-texture-packs, .settings-pane > #btn-refresh-mods { width: 100%; margin-top: 10px; }
 #lp-mod-settings-container { max-height: 36vh; overflow-y: auto; }
 
-/* Gestionnaire de packs shaders */
 .shader-pack-list { display: flex; flex-direction: column; gap: 7px; }
 #btn-refresh-shaders { width: 100%; margin-top: 10px; }
 
-/* Particle settings — accessible and readable options. */
 #settings-category-content { max-height: 58vh; overflow-y: auto; padding-right: 4px; }
 #particles-toggle-menu { accent-color: #7bc96f; transform: scale(1.12); margin-right: 7px; }
 #settings-category-content .setting-description { line-height: 1.45; }
 
 
-/* 0.1.1.0 — Bedrock-inspired interface with wide panels and clear navigation. */
 #main-menu { align-items: flex-start; padding: 5vh 5vw; }
 #main-menu h1, #main-menu .subtitle { margin-left: 2vw; }
 .menu-container { width: min(390px, 42vw); margin-left: 2vw; gap: 9px; }
@@ -425,7 +419,6 @@ hr.divider {
 .modal .divider { border-color: rgba(255,255,255,.2); }
 @media (max-width: 650px) { #main-menu { align-items: center; padding: 4vh 4vw; } #main-menu h1, #main-menu .subtitle { margin-left: 0; } .menu-container { width: min(420px,90vw); margin-left: 0; } .modal { width: 94vw; } }
 
-/* Wide Bedrock-inspired menu with large buttons and spacious panels. */
 #main-menu { padding: 28px 4vw; }
 #main-menu h1 { font-size: clamp(48px, 7vw, 84px); }
 .menu-container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; width: min(760px, 90vw); }
@@ -434,7 +427,6 @@ hr.divider {
 .modal { width: min(760px, 92vw); max-height: 78vh; }
 @media (max-width: 620px) { .menu-container { grid-template-columns: 1fr; } .menu-container .btn-menu.primary { grid-column: auto; } }
 
-/* Wide Bedrock-inspired menu with large buttons and spacious panels. */
 #main-menu { padding: 28px 4vw; }
 #main-menu h1 { font-size: clamp(48px, 7vw, 84px); }
 .menu-container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; width: min(760px, 90vw); }
@@ -457,7 +449,6 @@ hr.divider {
 .skin-choice span { font-size:12px; }
 @media(max-width:650px){.skin-picker-layout{grid-template-columns:1fr}.skin-preview-wrap{min-height:260px}#skin-preview-canvas{height:240px}.skin-grid{grid-template-columns:repeat(5,1fr)}}
 
-/* Refined settings layout and clearer keyboard-remapping feedback. */
 .settings-category-nav { gap: 8px; }
 .settings-category-button { text-align: left; padding-left: 16px; }
 .settings-category-button::after { content: "›"; float: right; opacity: .7; }

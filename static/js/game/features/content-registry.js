@@ -1,4 +1,3 @@
-/* Generic namespace-aware registries for extensible game content. */
 (function (global) {
     'use strict';
     class ContentRegistry {

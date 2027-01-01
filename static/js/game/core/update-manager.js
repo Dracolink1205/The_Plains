@@ -1,4 +1,3 @@
-/* Frequency-based task scheduler. Tasks are opt-in; the legacy game loop remains authoritative. */
 (function (global) {
     'use strict';
     const tasks = new Map();

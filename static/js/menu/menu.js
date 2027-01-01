@@ -20,8 +20,6 @@ const worldName = document.getElementById('world-name');
 const worldSeed = document.getElementById('world-seed');
 const createWorldError = document.getElementById('create-world-error');
 
-// Organize existing settings into categories without recreating
-// controls: their IDs and event handlers remain unchanged.
 function buildSettingsCategories() {
     const modal = settingsModal;
     const get = id => document.getElementById(id);

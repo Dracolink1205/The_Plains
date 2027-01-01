@@ -17,7 +17,7 @@ class InventoryUI {
         this.tableGrid = Array.from({ length: 9 }, () => ({ type: 0, count: 0 }));
         this.craftPanel = null;
         this.craftSize = 2;
-        this.furnaceSlots = Array.from({ length: 3 }, () => ({ type: 0, count: 0 })); // entrée, combustible, sortie
+        this.furnaceSlots = Array.from({ length: 3 }, () => ({ type: 0, count: 0 }));
         this.furnaceBurn = 0; this.furnaceProgress = 0;
         this.buildSlots();
         this.buildCrafting();
@@ -287,7 +287,6 @@ class InventoryUI {
         const recipe = window.craftRegistry?.findMatch(grid, size); if (!recipe) return;
         const outputId = Number(recipe.output.id), count = Math.max(1, Number(recipe.output.count) || 1);
         if (!this.inventory.canAdd(outputId, count)) { this.message('Inventaire plein.'); return; }
-        // Remove exactly the ingredients used by the matched shaped recipe.
         const pattern = recipe.pattern, used = [];
         const maxY = size - pattern.length, maxX = size - Math.max(...pattern.map(r => r.length));
         outer: for (let y = 0; y <= maxY; y++) for (let x = 0; x <= maxX; x++) {

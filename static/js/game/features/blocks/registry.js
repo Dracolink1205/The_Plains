@@ -1,4 +1,3 @@
-/* Block type handlers are distinct from individual block definitions. */
 (function (global) {
     'use strict';
     const types = new Map();

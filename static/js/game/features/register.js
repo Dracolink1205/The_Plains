@@ -1,4 +1,3 @@
-/* Modular feature registry and shared namespaced content registries. */
 (function installFeatureRegistry(global) {
     'use strict';
     const features = new Map();

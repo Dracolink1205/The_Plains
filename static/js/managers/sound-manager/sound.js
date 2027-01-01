@@ -110,7 +110,6 @@ class SoundManager {
     setSfxVolume(val) {
         this.sfxVolume = isFinite(val) ? Math.max(0, Math.min(1, val)) : 0.8;
         localStorage.setItem('volSfx', this.sfxVolume);
-        // Immediately apply the SFX volume to all synths that have already been created.
         if (typeof Tone !== 'undefined' && this.initialized) {
             const db = this.sfxVolume <= 0 ? -60 : Tone.gainToDb(this.sfxVolume);
             for (const synth of [this.thudSynth, this.noiseSynth, this.metalSynth, this.uiSynth, this.bounceSynth]) {
@@ -259,7 +258,6 @@ class SoundManager {
 
         const vol = Tone.gainToDb(this.sfxVolume * (blockId === 1 ? 0.42 : 0.58));
 
-        // A short, gritty hit sound with resonance varying by block type.
         this.thudSynth.volume.value = vol - 3;
         this.thudSynth.triggerAttackRelease(blockId === 1 ? "C2" : "G1", "16n");
 
@@ -307,7 +305,6 @@ class SoundManager {
         this.uiSynth.volume.value = vol;
         this.uiSynth.triggerAttackRelease(opening ? "E4" : "C4", "16n");
     }
-    // Small built-in synthesized effects: no additional audio files required.
     playAttack() {
         if (!this.initialized || this.sfxVolume <= 0 || typeof Tone === 'undefined' || !this.bounceSynth) return;
         const vol = Tone.gainToDb(Math.max(0.001, this.sfxVolume * 0.22));

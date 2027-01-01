@@ -1,0 +1,8 @@
+id: 14
+name: Nyamee Grass
+break-time: 0.55
+textures:
+  top: /static/assets/textures/blocks/nyamee/nyamee-grass-top.png
+  bottom: /static/assets/textures/blocks/dirt.png
+  sides: /static/assets/textures/blocks/nyamee/nyamee-grass-side.png
+transparent: false

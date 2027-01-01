@@ -436,8 +436,6 @@
             const spawn = world.findSpawn(preRadius * 16 - 4, preloadX, preloadZ);
             player.position.set(spawn.x, spawn.y + 0.18, spawn.z);
             player.velocity.set(0, 0, 0);
-            // Reset both PointerLockControls pivots: a previous
-            // camera rotation must never offset the respawn position sideways.
             const yawObject = player.controls?.getObject?.();
             if (yawObject) { yawObject.rotation.order = 'YXZ'; yawObject.rotation.set(0, 0, 0); yawObject.position.set(spawn.x, spawn.y + player.eyeHeight + 0.18, spawn.z); }
             camera.rotation.order = 'YXZ'; camera.rotation.set(0, 0, 0); camera.position.set(0, 0, 0);
@@ -703,9 +701,6 @@
         window.addEventListener('mousedown', (e) => {
             if (!player.controls || !player.controls.isLocked || isWorldLoading || isChatOpen) return;
             if (e.button !== 0 && e.button !== 2) return;
-            // A left click should first attempt to hit a creature.
-            // Before this fix, interact(0) was never called on click:
-            // the player could only mine blocks behind nearby animals.
             if (e.button === 0 && world.mobManager) {
                 const direction = new THREE.Vector3();
                 camera.getWorldDirection(direction);

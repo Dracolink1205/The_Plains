@@ -24,7 +24,7 @@
         for (const file of safeFiles(modules.blockBehaviors)) await loadScript(`/static/js/world/blocks/${encodeURIComponent(file)}`);
         for (const file of safeFiles(modules.itemBehaviors)) await loadScript(`/static/js/world/items/${encodeURIComponent(file)}`);
 
-        setStatus('Chargement des blocs YAML de The Plains 0.1.1.0...');
+        setStatus('Chargement des blocs YAML de The Plains 0.1.0.0...');
         await window.ThePlainsContent.loadBlocks();
         await window.ThePlainsContent.loadItems();
         window.itemsRegistry?.registerBlocks();
@@ -67,7 +67,7 @@
         window.LaPlaineDiagnostics?.display?.();
     }
     loadAll().catch(error => {
-        console.error('[The Plains 0.1.1.0] Erreur de démarrage :', error);
+        console.error('[The Plains 0.1.0.0] Erreur de démarrage :', error);
         setStatus(`Erreur de démarrage : ${error.message} (voir la console)`);
         window.LaPlaineDiagnostics?.display?.();
     });

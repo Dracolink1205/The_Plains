@@ -1,3 +1,3 @@
 # Mobs
 
-L'infrastructure des entités est conservée, mais aucune définition de mob n'est chargée dans cette version.
+Le chargement YAML des mobs n'est pas encore exposé par `/api/content`. Voir [docs/MOBS.md](../../../docs/MOBS.md) pour la méthode d'extension actuelle et les limites de cette version.

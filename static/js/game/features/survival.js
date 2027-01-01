@@ -1,4 +1,3 @@
-/* Hunger, food and natural recovery for the existing survival game. */
 (function (global) {
     'use strict';
     const clamp = (value, max) => Math.max(0, Math.min(max, Number(value) || 0));

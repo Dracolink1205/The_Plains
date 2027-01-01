@@ -1,5 +1,4 @@
 
-/* The Plains function registry: small JS extensions referenced by YAML content. */
 (function (global) {
     'use strict';
     const functions = new Map();

@@ -1,14 +1,10 @@
-/**
- * Recipe registry. Recipes are JSON data, kept separate from the
- * interface code to simplify documentation and future mod extensions.
- */
 
 (function () {
     class CraftRegistry {
         constructor() { this.recipes = []; }
         async load() {
             const files = await window.ThePlainsContent.loadRecipes();
-            this.recipes = (files || []).map(entry => entry.data).filter(r => r && r.id && Array.isArray(r.pattern) && r.output);
+            this.recipes = (files || []).map(entry => entry.data).filter(r => r && r.id && r.output && (Array.isArray(r.pattern) || (r.type === 'shapeless' && Array.isArray(r.ingredients))));
             return this.recipes;
         }
         getAll() { return this.recipes.slice(); }
@@ -29,6 +25,13 @@
         }
         findMatch(grid, size) {
             for (const recipe of this.recipes) {
+                if (recipe.type === 'shapeless' && Array.isArray(recipe.ingredients)) {
+                    const actual = (grid || []).map(slot => Number(slot?.type) || 0).filter(Boolean).sort((a, b) => a - b);
+                    const needed = recipe.ingredients.map(item => Number(typeof item === 'object' ? item.id : item) || 0).filter(Boolean).sort((a, b) => a - b);
+                    if (actual.length === needed.length && actual.every((id, index) => id === needed[index])) return recipe;
+                    continue;
+                }
+                if (!Array.isArray(recipe.pattern) || !recipe.pattern.length) continue;
                 const recipeSize = Number(recipe.grid) || recipe.pattern.length;
                 if (recipeSize > size || recipe.pattern.length > size || recipe.pattern.some(row => row.length > size)) continue;
                 const maxY = size - recipe.pattern.length, maxX = size - Math.max(...recipe.pattern.map(r => r.length));
@@ -40,7 +43,15 @@
         }
         canCraft(recipe, inventory) {
             const needed = new Map();
-            for (const row of recipe.pattern) for (const id of row) if (id) needed.set(Number(id), (needed.get(Number(id)) || 0) + 1);
+            if (recipe.type === 'shapeless' && Array.isArray(recipe.ingredients)) {
+                for (const ingredient of recipe.ingredients) {
+                    const id = Number(typeof ingredient === 'object' ? ingredient.id : ingredient);
+                    const count = Math.max(1, Number(typeof ingredient === 'object' ? ingredient.count : 1) || 1);
+                    if (id > 0) needed.set(id, (needed.get(id) || 0) + count);
+                }
+            } else {
+                for (const row of (recipe.pattern || [])) for (const id of row) if (id) needed.set(Number(id), (needed.get(Number(id)) || 0) + 1);
+            }
             return [...needed].every(([id, count]) => inventory.slots.reduce((sum, slot) => sum + (slot.type === id ? slot.count : 0), 0) >= count);
         }
     }

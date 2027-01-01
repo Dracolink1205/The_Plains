@@ -15,6 +15,10 @@ Catégories actuellement exposées par Flask : `blocks`, `items`, `biomes`,
   correspondant accepte l'objet, mais ils ne produisent pas automatiquement
   un comportement. Il faut qu'un système du jeu les interprète.
 
+## Blocs
+
+Le registre conserve les champs YAML et normalise notamment `hardness`, `blastResistance`, `collision`, `friction`, `slipperiness`, `gravity`, `replaceable`, `waterloggable`, `tool`, `level`, `requiredTool`, `requiredToolLevel`, `drop`, `dropRate`, `dropNumber`, `xpDrop`, `lightLevel`, `lightColor`, `lightRadius`, `lightFlicker`, `renderLayer`, `random-tick`, `tick-interval`, `states`, `rotation`, `piston-behavior`, `flammability`, `fireSpread`, `loot-table`, `placed-sound`, `broken-sound`, `tags`, `behaviors` et `custom-file`. Les propriétés qui ne sont pas lues par un système restent des métadonnées.
+
 ## Items
 
 Exemple de définition compatible avec le registre actuel :
@@ -33,6 +37,16 @@ behaviors:
 Champs actuellement normalisés par le registre : `id`, `name`, `texture`,
 `textures`, `place`, `tool`, `type`, `level`, `stack` / `stack-number`,
 `maxDurability`, `custom-file`, `dynamic-light` et `behaviors`.
+
+Les items acceptent également `description`, `category`, `rarity`, `max-stack-size`, `attack-damage`, `attack-speed`, `mining-speed`, `fuel-ticks`, `food`, `armor`, `enchantments`, `use-duration`, `cooldown`, `equip-slot`, `useOn`, `consumable` et `fire-resistant`.
+
+## Recettes
+
+Une recette doit avoir un `id` et un `output: {id, count}`. Les recettes façonnées utilisent `type: shaped`, `grid` et `pattern` (tableau d'IDs, `0` pour une case vide). Les recettes sans forme utilisent `type: shapeless` et `ingredients` (IDs ou objets `{id, count}`). Les options `category`, `group`, `experience`, `cookingTime`, `station`, `unlock`, `mirror`, `description`, `enabled` et `priority` peuvent être stockées comme métadonnées ; elles ne sont actives que si l'interface ou un mod les interprète.
+
+## Biomes et terrain
+
+Les biomes acceptent `terrain.amplitude`, `terrain.rolling`, `terrain.detail`, `terrain.ridges`, `terrain.wave` et `terrain.warp` pour régler le relief. Ces paramètres sont utilisés par le générateur actuel.
 
 ## Fonctions JavaScript référencées
 

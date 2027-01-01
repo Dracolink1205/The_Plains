@@ -1,5 +1,4 @@
 
-/* The Plains biome registry: altitude, vegetation, temperature and humidity. */
 class OverworldBiomeRegistry {
     constructor() {
         this.biomes = new Map();
@@ -38,7 +37,6 @@ class OverworldBiomeRegistry {
         const humidity = perlin.noise(x * 0.00016 - 1000, z * 0.00016 - 1000);
         const vegetation = perlin.noise(x * 0.00032 + 350, z * 0.00032 - 350);
         const continental = perlin.noise(x * 0.00012 + 2500, z * 0.00012 - 2500);
-        // L'altitude climatique doit rester large, pas changer tous les quelques blocs.
         const altitude = 24 + continental * 16;
         return { altitude, vegetation, temperature, humidity, continental };
     }
@@ -69,8 +67,6 @@ class OverworldBiomeRegistry {
 
         const best = candidates[0];
         const second = candidates[1];
-        // Les critères climatiques définissent de grandes régions. On élargit
-        // la zone de transition pour éviter un changement brutal de relief à leur bord.
         if (second && second.score - best.score < 0.78) {
             const blend = Math.max(0, Math.min(0.78,
                 (0.78 - (second.score - best.score)) / 0.78)) * 0.46;
